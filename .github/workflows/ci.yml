@@ -37,4 +37,7 @@ jobs:
         with:
           workspaces: soroban
       - run: cargo test
-      - run: cargo build --target wasm32v1-none --release
+      # soroban-sdk 30 solo compila a WebAssembly a través de Stellar CLI.
+      - name: Instalar Stellar CLI
+        run: curl -sSL https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz | sudo tar xz -C /usr/local/bin stellar
+      - run: stellar contract build
