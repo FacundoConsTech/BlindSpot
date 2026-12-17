@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarRange, ChevronLeft, ChevronRight, Image as ImageIcon, Upload } from "lucide-react";
+import { CalendarRange, ChevronLeft, ChevronRight, Image as ImageIcon } from "lucide-react";
 import { achicarJpeg } from "@/lib/achicar";
 import { cronograma, proyecto } from "@/lib/datos";
 import { estadoTarea } from "@/lib/cronograma";
@@ -180,21 +180,6 @@ export function Camara({
               </button>
             ))}
           </div>
-          {vista === "fotos" && (
-            <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm font-medium hover:bg-subtle focus-within:outline-2 focus-within:outline-pizarra">
-              <input
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                onChange={(event) => {
-                  elegir(event.target.files?.[0]);
-                  event.target.value = "";
-                }}
-              />
-              <Upload className="size-4" aria-hidden="true" />
-              Subir foto
-            </label>
-          )}
         </div>
       </div>
 
@@ -282,7 +267,7 @@ export function Camara({
               <p className="text-xs text-muted tabular-nums">
                 {previa ? "Foto nueva" : `Foto ${indice + 1} de ${fotos.length}`}
               </p>
-              <p className="font-display text-lg font-bold tabular-nums">
+              <p className="text-lg font-semibold tabular-nums">
                 {fechaLarga(previa ? proyecto.fecha_demo : actual.fecha)}
               </p>
             </div>
@@ -347,7 +332,7 @@ export function Camara({
               <Bloque titulo="Lo que se ve">
                 {actual.pisos_con_estructura_visibles !== null && (
                   <p className="text-sm">
-                    <span className="font-display text-2xl font-bold tabular-nums">
+                    <span className="text-2xl font-semibold tabular-nums">
                       {actual.pisos_con_estructura_visibles}
                     </span>{" "}
                     <span className="text-muted">
