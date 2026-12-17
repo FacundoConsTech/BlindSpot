@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MessageSquare } from "lucide-react";
+import { Billetera } from "@/components/Billetera";
 import { proyecto } from "@/lib/datos";
 import { fechaLarga } from "@/lib/fechas";
 
@@ -18,6 +19,7 @@ export function TopBar() {
       </p>
       <div className="flex shrink-0 items-center gap-3">
         <p className="hidden text-xs text-muted tabular-nums sm:block">Al {fechaLarga(proyecto.fecha_demo)}</p>
+        <Billetera />
         {!esInicio && (
           <Link
             href="/"
