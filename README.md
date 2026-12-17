@@ -1,37 +1,101 @@
-# Edificio Ejemplo
+# blind·spot
 
-Agente de seguimiento de una inversión en pozo. La constructora carga la foto del día. El inversor ve la cámara, el cronograma del boleto y pregunta cómo viene la obra.
+**Tu inversión en pozo, vista por una cámara y no por el reel de la constructora.**
 
-La obra, la constructora y las direcciones son ficticias. El estado de cada hito lo calcula una regla, no el modelo. No es asesoramiento legal ni financiero.
+![Chat de Blind Spot respondiendo cómo viene la obra, con la foto de la cámara y el cronograma del boleto](docs/img/chat-respuesta.png)
 
-Local setup: [LOCAL.md](LOCAL.md). Vercel: [DEPLOY.md](DEPLOY.md).
+## El problema
 
-## Correr
+Comprar en pozo hoy funciona a pura confianza. Pagás durante meses o años y lo único que ves del avance es lo que la constructora decide mostrar. Cuando una obra se frena, el comprador se entera tarde, y para entonces ya pagó.
+
+## Qué hace
+
+1. **Una cámara fija en la obra** saca fotos sola, todos los días. Nadie sube fotos a mano: ni el comprador ni la constructora. La constructora no tiene acceso a la app; si pudiera cargar contenido, la app perdería sentido.
+2. **Un agente de IA** lee cada foto, la compara con el cronograma del boleto y marca qué avanzó y qué hito está atrasado. El estado de cada hito lo calcula una regla fija, no el modelo.
+3. **Le preguntás a tu obra** en un chat: "¿cómo viene?", "¿estamos atrasados respecto del boleto?". Te responde citando la foto que lo prueba.
+4. **Bóveda de hitos en Stellar.** El pago de cada hito queda retenido en un contrato inteligente y solo se libera a la constructora cuando el agente lo confirma con la foto de la cámara. Si el hito vence sin evidencia, la plata vuelve al comprador.
+
+Además, la sección **Filtro** ayuda a revisar una constructora y un proyecto *antes* de invertir.
+
+![Sección Obra: avance del cronograma, hitos vencidos, última foto de la cámara y entrega prometida](docs/img/obra.png)
+
+## Cómo funciona la bóveda
+
+```mermaid
+sequenceDiagram
+    participant C as Comprador
+    participant B as Bóveda (contrato Soroban)
+    participant A as Agente Blind Spot
+    participant K as Constructora
+    C->>B: agregar_hito(nombre, monto, vence)
+    C->>B: depositar(hito)
+    Note over B: La plata queda retenida
+    A->>A: La cámara saca la foto y el agente la lee
+    alt El hito se cumplió
+        A->>B: confirmar_hito(hito, hash de la foto)
+        B->>K: Transfiere el monto
+    else Venció sin evidencia
+        C->>B: reclamar(hito)
+        B->>C: Devuelve el monto
+    end
+```
+
+| Función | Quién firma | Qué hace |
+|---|---|---|
+| `agregar_hito` | Comprador | Carga un hito del boleto: nombre, monto y vencimiento |
+| `depositar` | Comprador | Deposita el monto del hito; queda retenido en el contrato |
+| `confirmar_hito` | Verificador (el agente) | Registra el hash SHA-256 de la foto que prueba el hito y libera la plata a la constructora |
+| `reclamar` | Comprador | Si el hito venció sin evidencia, recupera lo depositado |
+| `hito`, `hitos`, `partes` | Nadie (lectura) | Estado de un hito, de todos, y quiénes participan |
+
+La constructora no firma nada: solo recibe. Código y tests en [`soroban/contracts/boveda-hitos`](soroban/contracts/boveda-hitos).
+
+## Qué lanzamos el domingo 20 de diciembre
+
+Para Ship It Argentina (BAF × Stellar):
+
+- La app publicada en una URL abierta, con el chat, la sección Obra y el Filtro.
+- La bóveda de hitos desplegada en testnet, con el depósito, la confirmación del agente y el reclamo probados con transacciones reales.
+- Entrar con una billetera Freighter y ver, en una pantalla de Pagos, el estado de cada hito y la foto que lo liberó.
+- Un video corto que lo muestra funcionando.
+
+## Probalo
+
+- **App:** pendiente de publicar.
+- **Contrato en testnet:** pendiente de desplegar.
+
+### En tu compu
+
+Web (sin API key corre en **modo demo**, con respuestas armadas a partir de los datos del proyecto):
 
 ```bash
 npm install
-cp .env.example .env.local
-# cargar ANTHROPIC_API_KEY
+cp .env.example .env.local   # opcional: ANTHROPIC_API_KEY para usar el agente real
 npm run dev
 ```
 
-- Inversor: http://localhost:3000
-- Constructora: http://localhost:3000/cargar
+- Chat: http://localhost:3000
+- Obra (cámara y cronograma): http://localhost:3000/obra
+- Filtro (antes de invertir): http://localhost:3000/filtro
 
-Sin Neon ni Blob, las fotos nuevas se guardan en `public/obra` y `.data/observaciones.json`.
-
-## Regenerar observaciones
-
-Poner 8 a 12 fotos `AAAA-MM-DD.jpg` en `public/obra` y correr:
+Contrato (necesita Rust con el target `wasm32v1-none` y [Stellar CLI](https://developers.stellar.org/docs/tools/cli)):
 
 ```bash
-npx tsx --env-file=.env.local scripts/analizar-fotos.ts
+cd soroban
+cargo test               # tests del contrato
+stellar contract build   # compila a WebAssembly
 ```
-
-Revisar `data/observaciones.json` a mano si el modelo contó mal un piso.
 
 ## Stack
 
-Next.js (App Router) · TypeScript · Tailwind · Claude (`claude-opus-5-5`) · Zod.
+Next.js (App Router) · TypeScript · Tailwind · Claude (`claude-opus-5-5`) · Zod · Soroban (Rust) sobre Stellar.
 
-En Vercel: `ANTHROPIC_API_KEY`, `DATABASE_URL` (Neon) y `BLOB_READ_WRITE_TOKEN` (Vercel Blob). El inversor y la constructora leen las mismas observaciones.
+Más detalle: [LOCAL.md](LOCAL.md) (entorno local) · [DEPLOY.md](DEPLOY.md) (Vercel).
+
+## Origen
+
+Nació en la hackatón Shippear #3 (Rosario, octubre de 2026), con el equipo original ([shippear-v3/blind-spot](https://github.com/shippear-v3/blind-spot)). Este repo sigue el proyecto: interfaz tipo chat, cámara como única evidencia y la bóveda de hitos en Stellar.
+
+---
+
+La obra, la constructora, las direcciones y las fotos son ficticias (las fotos están generadas con IA). El contrato corre en testnet, sin plata real. No es asesoramiento legal ni financiero.
