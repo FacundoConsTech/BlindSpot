@@ -123,18 +123,29 @@ function Diagrama({ paso }: { paso: Paso }) {
         const on = enUso.has(clave);
         return (
           <g key={clave} className="transition-opacity duration-500" opacity={on ? 1 : 0.45}>
-            {on && paso.ruta.length === 1 && (
-              <rect x={x - ANCHO / 2 - 6} y={y - ALTO / 2 - 6} width={ANCHO + 12} height={ALTO + 12} rx={16} fill="none" stroke="var(--marron)" strokeOpacity={0.35}>
-                {!quieto && <animate attributeName="stroke-opacity" values="0.1;0.6;0.1" dur="1.6s" repeatCount="indefinite" />}
-              </rect>
-            )}
+            {on && paso.ruta.length === 1 &&
+              // Ondas de "sensor": anillos que salen de la caja, crecen y se desvanecen en cadena.
+              (quieto ? (
+                <rect x={x - ANCHO / 2 - 8} y={y - ALTO / 2 - 8} width={ANCHO + 16} height={ALTO + 16} rx={18} fill="none" stroke="var(--marron)" strokeOpacity={0.4} />
+              ) : (
+                [0, 0.6, 1.2].map((demora) => (
+                  <rect key={demora} x={x - ANCHO / 2} y={y - ALTO / 2} width={ANCHO} height={ALTO} rx={12} fill="none" stroke="var(--marron)" strokeWidth={1.5} opacity={0}>
+                    <animate attributeName="x" values={`${x - ANCHO / 2};${x - ANCHO / 2 - 34}`} dur="1.8s" begin={`${demora}s`} repeatCount="indefinite" />
+                    <animate attributeName="y" values={`${y - ALTO / 2};${y - ALTO / 2 - 34}`} dur="1.8s" begin={`${demora}s`} repeatCount="indefinite" />
+                    <animate attributeName="width" values={`${ANCHO};${ANCHO + 68}`} dur="1.8s" begin={`${demora}s`} repeatCount="indefinite" />
+                    <animate attributeName="height" values={`${ALTO};${ALTO + 68}`} dur="1.8s" begin={`${demora}s`} repeatCount="indefinite" />
+                    <animate attributeName="rx" values="12;34" dur="1.8s" begin={`${demora}s`} repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.7;0" dur="1.8s" begin={`${demora}s`} repeatCount="indefinite" />
+                  </rect>
+                ))
+              ))}
             <rect
               x={x - ANCHO / 2}
               y={y - ALTO / 2}
               width={ANCHO}
               height={ALTO}
               rx={12}
-              fill="var(--surface)"
+              fill={on && paso.ruta.length === 1 ? "var(--marron-bg)" : "var(--surface)"}
               stroke={on ? "var(--marron)" : "var(--line)"}
               strokeWidth={on ? 1.5 : 1}
             />
