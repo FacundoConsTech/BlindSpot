@@ -62,7 +62,7 @@ Para Ship It Argentina (BAF × Stellar):
 ## Probalo
 
 - **App:** pendiente de publicar.
-- **Contrato en testnet:** pendiente de desplegar.
+- **Contrato en testnet:** [`CADYJX2R…K2GX`](https://stellar.expert/explorer/testnet/contract/CADYJX2R3Z5VVQFNAASYQCWOVBGXN3ZRKKMVECRWQRJ2KCOHOUPJK2GX). Un hito ya se liberó con la foto de la cámara: [transacciones y cuentas de la demo](soroban/TESTNET.md).
 
 ### En tu compu
 
