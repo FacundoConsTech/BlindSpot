@@ -1,6 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { client, MODEL } from "@/lib/claude";
+import { respuestaDemo, usarDemo } from "@/lib/demo";
 import { ejecutarHerramienta, tools } from "@/lib/herramientas";
 import { SYSTEM_PROMPT } from "@/lib/prompt";
 
@@ -13,6 +14,24 @@ export async function POST(req: Request) {
   }
 
   const conversation: Anthropic.MessageParam[] = [...messages];
+
+  if (usarDemo()) {
+    const ultima = [...messages].reverse().find((m) => m.role === "user" && typeof m.content === "string");
+    const { herramientas, texto } = await respuestaDemo(typeof ultima?.content === "string" ? ultima.content : "");
+    const usos: Anthropic.ToolUseBlockParam[] = herramientas.map((name, indice) => ({
+      type: "tool_use",
+      id: `demo_${messages.length}_${indice}`,
+      name,
+      input: {},
+    }));
+    conversation.push({ role: "assistant", content: usos });
+    conversation.push({
+      role: "user",
+      content: usos.map((uso) => ({ type: "tool_result", tool_use_id: uso.id, content: "demo" })),
+    });
+    conversation.push({ role: "assistant", content: [{ type: "text", text: texto }] });
+    return NextResponse.json({ texto, messages: conversation, demo: true });
+  }
 
   try {
     for (let vuelta = 0; vuelta < 6; vuelta++) {

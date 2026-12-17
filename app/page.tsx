@@ -1,5 +1,5 @@
-import { Inversion } from "@/components/Inversion";
+import { Asistente } from "@/components/Asistente";
 
 export default function Page() {
-  return <Inversion />;
+  return <Asistente />;
 }
