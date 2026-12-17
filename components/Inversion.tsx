@@ -80,9 +80,9 @@ export function Inversion() {
           </div>
         </Dato>
         <Dato
-          etiqueta="Hitos vencidos"
+          etiqueta="Etapas vencidas"
           valor={String(vencidos)}
-          detalle={conAtraso > 0 ? `${conAtraso} cumplido con atraso` : "Ninguno con atraso"}
+          detalle={conAtraso > 0 ? `${conAtraso} cumplida${conAtraso > 1 ? "s" : ""} con atraso` : "Ninguna con atraso"}
           tono={vencidos > 0 ? "vencido" : "normal"}
         />
         <Dato

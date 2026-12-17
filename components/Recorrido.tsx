@@ -35,12 +35,12 @@ type Paso = {
 const PASOS: Paso[] = [
   {
     titulo: "Cargás tu boleto",
-    texto: "Le contás a Blind Spot qué compraste: los hitos de la obra, cuánto pagás en cada uno y para cuándo están prometidos.",
+    texto: "Le contás a Blind Spot qué compraste: las etapas de la obra, cuánto pagás en cada una y para cuándo están prometidos.",
     ruta: ["vos", "agente"],
     lleva: "boleto",
   },
   {
-    titulo: "Depositás el pago del hito",
+    titulo: "Depositás el pago de la etapa",
     texto: "La plata sale de tu billetera y queda retenida en un contrato en Stellar. No la toca nadie: ni vos, ni la constructora, ni Blind Spot.",
     ruta: ["vos", "boveda"],
     lleva: "XLM",
@@ -53,18 +53,18 @@ const PASOS: Paso[] = [
   },
   {
     titulo: "El agente compara",
-    texto: "La IA compara la foto con el cronograma del boleto y marca qué avanzó. Si un hito se atrasa, te avisa.",
+    texto: "La IA compara la foto con el cronograma del boleto y marca qué avanzó. Si una etapa se atrasa, te avisa.",
     ruta: ["agente"],
   },
   {
     titulo: "Se libera el pago",
-    texto: "Si la foto prueba el hito, el agente firma y la bóveda le paga a la constructora. En la red queda la huella de la foto que lo justificó.",
+    texto: "Si la foto prueba que la etapa se terminó, el agente firma y la bóveda le paga a la constructora. En la red queda la huella de la foto que lo justificó.",
     ruta: ["agente", "boveda", "constructora"],
     lleva: "pago",
   },
   {
     titulo: "Si no avanza, la plata vuelve",
-    texto: "Si el hito vence sin evidencia, lo reclamás y la bóveda te devuelve lo que depositaste.",
+    texto: "Si la etapa vence y la cámara no la ve terminada, reclamás y la bóveda te devuelve lo que depositaste.",
     ruta: ["boveda", "vos"],
     lleva: "XLM",
   },

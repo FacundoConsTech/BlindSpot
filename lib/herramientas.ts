@@ -10,7 +10,7 @@ export const tools: Anthropic.Tool[] = [
   {
     name: "ver_cronograma",
     description:
-      "Hitos prometidos en el boleto con su fecha y el estado calculado contra la evidencia: cumplido, cumplido_con_atraso, pendiente o vencido_sin_evidencia.",
+      "Etapas de obra prometidas en el boleto con su fecha y el estado calculado contra la evidencia: cumplido, cumplido_con_atraso, pendiente o vencido_sin_evidencia.",
     input_schema: { type: "object", properties: {}, required: [] },
   },
   {

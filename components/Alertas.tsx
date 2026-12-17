@@ -7,7 +7,7 @@ export function Alertas({ items }: { items: Alerta[] }) {
     return (
       <p className="flex items-center gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-sm">
         <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
-        Hoy no hay hitos vencidos ni silencio de la cámara.
+        Hoy no hay etapas vencidas ni silencio de la cámara.
       </p>
     );
   }

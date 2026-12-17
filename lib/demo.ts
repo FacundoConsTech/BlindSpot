@@ -43,17 +43,17 @@ export async function respuestaDemo(
     };
   }
 
-  if (q.includes("atras") || q.includes("boleto") || q.includes("cronograma") || q.includes("hito") || q.includes("pasa con")) {
+  if (q.includes("atras") || q.includes("boleto") || q.includes("cronograma") || q.includes("hito") || q.includes("etapa") || q.includes("pasa con")) {
     const lineas = hitos.map((h) => {
       const evidencia = h.fecha && h.tipo === "foto" ? ` (foto del ${h.fecha})` : "";
       return `- **${h.nombre}**: ${ETIQUETA_HITO[h.estado].toLowerCase()}${evidencia}, prometido para el ${fechaLarga(h.fecha_prometida)}.`;
     });
     const resumen = vencidos.length
-      ? `Hay **${vencidos.length} hito${vencidos.length > 1 ? "s" : ""} vencido${vencidos.length > 1 ? "s" : ""}** que la cámara no muestra.`
-      : "No hay hitos vencidos sin evidencia.";
+      ? `Hay **${vencidos.length} etapa${vencidos.length > 1 ? "s" : ""} vencida${vencidos.length > 1 ? "s" : ""}** que la cámara no muestra.`
+      : "No hay etapas vencidas sin evidencia.";
     return {
       herramientas: ["ver_cronograma"],
-      texto: [`${resumen} Van ${cumplidos.length} de ${hitos.length} hitos cumplidos.`, ...lineas].join("\n"),
+      texto: [`${resumen} Van ${cumplidos.length} de ${hitos.length} etapas cumplidas.`, ...lineas].join("\n"),
     };
   }
 

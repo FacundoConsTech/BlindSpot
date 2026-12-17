@@ -10,10 +10,10 @@ export const ETIQUETA_ETAPA: Record<Etapa, string> = {
 };
 
 export const ETIQUETA_HITO: Record<EstadoHito, string> = {
-  cumplido: "Cumplido",
+  cumplido: "Cumplida",
   cumplido_con_atraso: "Con atraso",
   pendiente: "Pendiente",
-  vencido_sin_evidencia: "Vencido",
+  vencido_sin_evidencia: "Vencida",
 };
 
 export const ETIQUETA_FICHA: Record<EstadoIndicador, string> = {
