@@ -9,7 +9,6 @@ import {
   Camera,
   Check,
   ClipboardList,
-  Lock,
   ShieldCheck,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -20,31 +19,13 @@ import { fechasCitadas, PREGUNTAS } from "@/lib/preguntas";
 import { alertasDe, cronograma, fotosOrdenadas } from "@/lib/reglas";
 import type { Alerta, EstadoIndicador, ObservacionConFoto } from "@/lib/tipos";
 import { FotoObra } from "./FotoObra";
-import { Logotipo } from "./Logo";
 import { MensajeMarkdown } from "./MensajeMarkdown";
+import { Recorrido } from "./Recorrido";
 import { useFotos } from "./Shell";
 
 type Bloque = { type: string; text?: string; name?: string };
 type Mensaje = { role: "user" | "assistant"; content: string | Bloque[] };
 type Turno = { pregunta: string; herramientas: string[]; texto: string };
-
-const COMO_FUNCIONA: { titulo: string; texto: string; Icono: LucideIcon }[] = [
-  {
-    titulo: "La cámara mira",
-    texto: "Una cámara fija en la obra saca fotos todos los días. Nadie las carga a mano, ni la constructora.",
-    Icono: Camera,
-  },
-  {
-    titulo: "El agente compara",
-    texto: "Un agente de IA compara cada foto con el cronograma del boleto y te avisa si un hito se atrasa.",
-    Icono: ClipboardList,
-  },
-  {
-    titulo: "El pago espera la prueba",
-    texto: "El pago de cada hito queda retenido en Stellar y se libera solo cuando la cámara prueba el avance.",
-    Icono: Lock,
-  },
-];
 
 const PASOS: Record<string, { texto: string; Icono: LucideIcon }> = {
   ver_observaciones: { texto: "Miró las fotos de la cámara", Icono: Camera },
@@ -322,16 +303,16 @@ export function Asistente() {
 
   if (vacio) {
     return (
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-8 px-4 py-12">
-        <div className="animar-entrada flex flex-col items-center gap-4 text-center">
-          <Logotipo className="text-[22px]" />
-          <h1 className="text-balance text-[2rem] font-normal tracking-tight sm:text-[2.6rem]">
+      <div className="flex w-full flex-col">
+        <Recorrido />
+        <div
+          id="preguntar"
+          className="mx-auto flex min-h-[calc(100dvh-3.5rem)] w-full max-w-2xl scroll-mt-14 flex-col items-center justify-center gap-8 px-4 py-16"
+        >
+        <div className="flex flex-col items-center gap-4 text-center">
+          <h2 className="text-balance text-[2rem] font-normal tracking-tight sm:text-[2.6rem]">
             ¿Qué querés saber de tu obra?
-          </h1>
-          <p className="max-w-lg text-pretty text-[15px] leading-relaxed text-fg/75">
-            Blind Spot sigue tu departamento en pozo con una cámara fija en la obra y te dice cómo viene
-            comparado con lo que prometió el boleto.
-          </p>
+          </h2>
           <p className="rounded-full border border-line bg-surface px-3 py-1 text-xs text-muted">
             Obra de ejemplo: {proyecto.obra} · {proyecto.unidad.split(",")[0]}
             {ultima ? ` · última foto el ${fechaLarga(ultima.fecha)}` : ""}. Preguntale como si fuera tu depto.
@@ -357,7 +338,6 @@ export function Asistente() {
           onCambiar={setPregunta}
           onEnviar={() => enviar(pregunta)}
           deshabilitado={Boolean(pendiente)}
-          autoFoco
         />
 
         <ul className="grid w-full gap-2 sm:grid-cols-2">
@@ -375,25 +355,7 @@ export function Asistente() {
         </ul>
         {error && <p className="text-sm text-vencido">{error}</p>}
 
-        <section aria-labelledby="como-funciona" className="flex w-full flex-col gap-3 border-t border-line pt-6">
-          <h2 id="como-funciona" className="text-xs font-semibold uppercase tracking-wide text-muted">
-            Cómo funciona
-          </h2>
-          <ol className="grid gap-4 sm:grid-cols-3">
-            {COMO_FUNCIONA.map(({ titulo, texto, Icono }, indice) => (
-              <li key={titulo} className="flex flex-col gap-1.5">
-                <span className="flex items-center gap-2 text-sm font-medium">
-                  <Icono className="size-4 text-marron" aria-hidden="true" />
-                  {indice + 1}. {titulo}
-                </span>
-                <span className="text-pretty text-xs leading-relaxed text-muted">{texto}</span>
-              </li>
-            ))}
-          </ol>
-          <Link href="/obra" className="self-start text-sm font-medium text-marron underline-offset-2 hover:underline">
-            Ver la obra de ejemplo →
-          </Link>
-        </section>
+        </div>
       </div>
     );
   }
