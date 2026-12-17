@@ -54,7 +54,7 @@ export function Inversion() {
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
         <p className="text-sm text-muted">Mi inversión</p>
-        <h1 className="text-balance text-3xl font-semibold tracking-tight">{proyecto.obra}</h1>
+        <h1 className="text-balance text-3xl font-medium tracking-tight">{proyecto.obra}</h1>
         <p className="text-sm text-muted">
           {proyecto.unidad} · {proyecto.direccion} · {proyecto.constructora}
         </p>

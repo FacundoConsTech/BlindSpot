@@ -1,48 +1,28 @@
 @import "tailwindcss";
 
+/* Tema único claro: fondo blanco, líneas sutiles, tipografía liviana. */
 :root {
   --bg: #ffffff;
   --surface: #ffffff;
-  --subtle: #f6f5f4;
-  --fg: #111111;
-  --muted: #6e6967;
-  --line: #e6e3e1;
+  --subtle: #f7f7f5;
+  --fg: #1a1a1a;
+  --muted: #7a7673;
+  --line: #eeedea;
   --marron: #734f3c;
-  --marron-bg: #734f3c12;
+  --marron-bg: #734f3c0f;
   --pizarra: #5b6570;
-  --pizarra-bg: #5b657012;
+  --pizarra-bg: #5b65700f;
   --atraso: #b45309;
   --atraso-bg: #fffbeb;
-  --vencido: #dc2626;
-  --vencido-bg: #fef2f2;
+  --vencido: #c2410c;
+  --vencido-bg: #fff7f2;
   --ok: #2f7a4b;
-  --ok-bg: #2f7a4b12;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0c0c0c;
-    --surface: #131313;
-    --subtle: #1b1a1a;
-    --fg: #f5f5f4;
-    --muted: #a8a29f;
-    --line: #2a2827;
-    --marron: #b88b72;
-    --marron-bg: #b88b721a;
-    --ok: #5fb37f;
-    --ok-bg: #5fb37f1a;
-    --pizarra: #8d98a4;
-    --pizarra-bg: #8d98a41a;
-    --atraso: #f59e0b;
-    --atraso-bg: #f59e0b14;
-    --vencido: #f87171;
-    --vencido-bg: #f8717114;
-  }
+  --ok-bg: #2f7a4b0f;
 }
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-arimo), Arial, Helvetica, sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-subtle: var(--subtle);
@@ -62,7 +42,7 @@
 }
 
 html {
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
 body {
@@ -74,20 +54,51 @@ body {
 
 @layer base {
   h1,
-  h2 {
-    font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+  h2,
+  h3 {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    letter-spacing: -0.025em;
   }
 
   svg.lucide {
-    stroke-width: 2.25;
+    stroke-width: 1.75;
   }
 
   :focus-visible {
     outline: 2px solid var(--pizarra);
     outline-offset: 2px;
   }
+}
+
+/* Movimiento: entradas suaves para que la interfaz se sienta viva. */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes respirar {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@utility animar-entrada {
+  animation: aparecer 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility animar-respirar {
+  animation: respirar 1.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

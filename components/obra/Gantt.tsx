@@ -100,11 +100,11 @@ export function Gantt({
       <div className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-xl border border-line bg-surface px-5 py-4">
         <div>
           <p className="text-xs text-muted">Avance de la obra</p>
-          <p className="font-display text-3xl font-bold tabular-nums">{real}%</p>
+          <p className="text-3xl font-semibold tabular-nums">{real}%</p>
         </div>
         <div>
           <p className="text-xs text-muted">Debería ir por</p>
-          <p className="font-display text-3xl font-bold tabular-nums text-muted">{esperado}%</p>
+          <p className="text-3xl font-semibold tabular-nums text-muted">{esperado}%</p>
         </div>
         <div className="min-w-48 flex-1">
           <div className="relative h-3 overflow-hidden rounded-full bg-subtle">
@@ -214,7 +214,7 @@ export function Gantt({
                         }`}
                         style={{ left: `${etiquetaAfuera ? izq + ancho : izq}%` }}
                       >
-                        <span className="font-display text-base font-bold tabular-nums">{tarea.avance}%</span>
+                        <span className="text-base font-semibold tabular-nums">{tarea.avance}%</span>
                         <span className={`text-xs font-medium ${atrasada ? ESTADO_TAREA[estado].texto : "text-muted"}`}>
                           {ESTADO_TAREA[estado].etiqueta}
                         </span>

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Suspense } from "react";
-import { Arimo, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
 import { connection } from "next/server";
 import { Shell } from "@/components/Shell";
 import { listarObservaciones } from "@/lib/store";
@@ -10,12 +10,6 @@ import "./globals.css";
 const inter = Inter({
   subsets: ["latin", "latin-ext"],
   variable: "--font-inter",
-});
-
-const arimo = Arimo({
-  subsets: ["latin", "latin-ext"],
-  weight: ["700"],
-  variable: "--font-arimo",
 });
 
 export const metadata: Metadata = {
@@ -27,10 +21,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0c0c0c" },
-  ],
+  themeColor: "#ffffff",
 };
 
 async function Marco({ children }: { children: ReactNode }) {
@@ -41,7 +32,7 @@ async function Marco({ children }: { children: ReactNode }) {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={`${inter.variable} ${arimo.variable} h-full antialiased`}>
+    <html lang="es" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full bg-bg font-sans text-fg">
         <a
           href="#contenido"

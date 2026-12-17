@@ -55,7 +55,7 @@ export function DetalleTarea({
           <p className="text-xs text-muted tabular-nums">
             Tarea {indice + 1} de {tareas.length}
           </p>
-          <p className="font-display text-lg font-bold text-balance">{tarea.nombre}</p>
+          <p className="text-lg font-semibold text-balance">{tarea.nombre}</p>
           <p className={`mt-1 flex items-center gap-1.5 text-xs font-medium ${ESTADO_TAREA[estado].texto}`}>
             <span className={`size-2 rounded-full ${ESTADO_TAREA[estado].punto}`} aria-hidden="true" />
             {ESTADO_TAREA[estado].etiqueta}
