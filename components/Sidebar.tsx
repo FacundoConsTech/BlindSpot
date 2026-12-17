@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, ListChecks, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Building2, ListFilter, PanelLeftClose, PanelLeftOpen, SquarePen } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { MarcaLogo, Logotipo } from "./Logo";
+import { Logotipo } from "./Logo";
 
 const LINKS: { href: string; label: string; icono: LucideIcon }[] = [
-  { href: "/", label: "Obra", icono: Building2 },
-  { href: "/antes-de-invertir", label: "Checklist", icono: ListChecks },
+  { href: "/", label: "Nueva consulta", icono: SquarePen },
+  { href: "/obra", label: "Obra", icono: Building2 },
+  { href: "/filtro", label: "Filtro", icono: ListFilter },
 ];
 
 const BASE =
@@ -39,10 +40,17 @@ export function Sidebar({ expandido, onAlternar }: { expandido: boolean; onAlter
             aria-expanded={expandido}
             aria-label={expandido ? "Blind Spot, contraer menú" : "Blind Spot, expandir menú"}
             title={expandido ? "Contraer menú" : "Expandir menú"}
-            className="flex h-10 w-full min-w-0 items-center gap-3 rounded-md px-1 hover:bg-subtle"
+            className={`flex h-10 w-full min-w-0 items-center rounded-md hover:bg-subtle ${
+              expandido ? "px-2.5" : "justify-center"
+            }`}
           >
-            <MarcaLogo className="size-8 shrink-0" />
-            {expandido && <Logotipo className="truncate" />}
+            {expandido ? (
+              <Logotipo className="truncate" />
+            ) : (
+              <span className="text-[20px] font-semibold leading-none tracking-[-0.03em]" aria-hidden="true">
+                b<span className="text-marron">·</span>s
+              </span>
+            )}
           </button>
         </div>
 

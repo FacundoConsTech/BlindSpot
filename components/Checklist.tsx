@@ -135,7 +135,7 @@ export function Checklist() {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex max-w-2xl flex-col gap-2">
-        <p className="text-sm font-medium text-marron">Antes de invertir</p>
+        <p className="text-sm font-medium text-marron">Filtro · Antes de invertir</p>
         <h1 className="text-balance text-3xl tracking-tight">Verificá antes de firmar</h1>
         <p className="text-pretty leading-relaxed text-muted">
           Cargá los documentos que te entregó la constructora. Cada punto pasa por ingreso y

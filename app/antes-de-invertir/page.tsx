@@ -1,10 +1,5 @@
-import type { Metadata } from "next";
-import { Checklist } from "@/components/Checklist";
-
-export const metadata: Metadata = {
-  title: "Antes de invertir",
-};
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <Checklist />;
+  redirect("/filtro");
 }
