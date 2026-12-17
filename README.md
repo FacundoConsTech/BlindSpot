@@ -15,8 +15,6 @@ Comprar en pozo hoy funciona a pura confianza. Pagás durante meses o años y lo
 3. **Le preguntás a tu obra** en un chat: "¿cómo viene?", "¿estamos atrasados respecto del boleto?". Te responde citando la foto que lo prueba.
 4. **Bóveda de hitos en Stellar.** El pago de cada hito queda retenido en un contrato inteligente y solo se libera a la constructora cuando el agente lo confirma con la foto de la cámara. Si el hito vence sin evidencia, la plata vuelve al comprador.
 
-Además, la sección **Filtro** ayuda a revisar una constructora y un proyecto *antes* de invertir.
-
 ![Sección Obra: avance del cronograma, hitos vencidos, última foto de la cámara y entrega prometida](docs/img/obra.png)
 
 ## Cómo funciona la bóveda
@@ -54,7 +52,7 @@ La constructora no firma nada: solo recibe. Código y tests en [`soroban/contrac
 
 Para Ship It Argentina (BAF × Stellar):
 
-- La app publicada en una URL abierta, con el chat, la sección Obra y el Filtro.
+- La app publicada en una URL abierta, con el recorrido guiado, el chat y la sección Obra.
 - La bóveda de hitos desplegada en testnet, con el depósito, la confirmación del agente y el reclamo probados con transacciones reales.
 - Entrar con una billetera Freighter y ver, en una pantalla de Pagos, el estado de cada hito y la foto que lo liberó.
 - Un video corto que lo muestra funcionando.
@@ -76,7 +74,6 @@ npm run dev
 
 - Chat: http://localhost:3000
 - Obra (cámara y cronograma): http://localhost:3000/obra
-- Filtro (antes de invertir): http://localhost:3000/filtro
 
 Contrato (necesita Rust con el target `wasm32v1-none` y [Stellar CLI](https://developers.stellar.org/docs/tools/cli)):
 

@@ -22,13 +22,12 @@ npm run dev
 
 - Chat (inicio): http://localhost:3000
 - Obra (cámara y cronograma): http://localhost:3000/obra
-- Filtro (antes de invertir): http://localhost:3000/filtro
 
 ## Qué tenés que ver
 
 Las observaciones de `data/observaciones.json` y las fotos de `public/obra` (generadas con IA, obra ficticia):
 
-- En **Obra**, el avance contra el cronograma del boleto, los hitos vencidos y la última foto de la cámara.
+- En **Obra**, el avance contra el cronograma del boleto, las etapas vencidas y la última foto de la cámara.
 - En el **chat**, preguntá "¿cómo viene mi obra?". La respuesta cita la fecha de la foto.
 
 Nadie sube fotos a mano. La evidencia viene solo de la cámara de obra.

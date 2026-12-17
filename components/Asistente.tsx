@@ -139,9 +139,6 @@ function TarjetaConstructora() {
           <ShieldCheck className="size-4 text-muted" aria-hidden="true" />
           {constructora.nombre}
         </p>
-        <Link href="/filtro" className="text-xs text-muted underline-offset-4 hover:text-fg hover:underline">
-          Ver en Filtro
-        </Link>
       </div>
       <ul className="divide-y divide-line">
         {constructora.indicadores.slice(0, 4).map((indicador) => (
