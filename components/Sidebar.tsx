@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, PanelLeftClose, PanelLeftOpen, SquarePen } from "lucide-react";
+import { Building2, PanelLeftClose, PanelLeftOpen, SquarePen, Vault } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Logotipo } from "./Logo";
 
 const LINKS: { href: string; label: string; icono: LucideIcon }[] = [
   { href: "/", label: "Nueva consulta", icono: SquarePen },
   { href: "/obra", label: "Obra", icono: Building2 },
+  { href: "/boveda", label: "Bóveda", icono: Vault },
 ];
 
 const BASE =
