@@ -23,8 +23,11 @@ Contrato `boveda-hitos` desplegado en **Stellar testnet** el 2026-12-17. Todo es
 | `depositar` 0 · los 100 XLM quedan retenidos | Comprador | [d1da…0bed](https://stellar.expert/explorer/testnet/tx/d1da739df8a460d6b29271e162ed1cb7a171bddb5245edf2a530c8cbe2bd0bed) |
 | `depositar` 1 · los 50 XLM quedan retenidos | Comprador | [09cf…9188](https://stellar.expert/explorer/testnet/tx/09cf64bcc3346736066a3427790e6cee7bb43880a1af9fff740e979da3f09188) |
 | `confirmar_hito` 0 · libera 100 XLM a la constructora | Verificador | [f646…784b](https://stellar.expert/explorer/testnet/tx/f6467c79976923adee2256b0ada3ee3a398a9ba6dae23f8a863024919ff0784b) |
+| `reclamar` 1 · la etapa venció sin avance: los 50 XLM vuelven al comprador | Comprador | [36cc…c01](https://stellar.expert/explorer/testnet/tx/36cc2c3352c2f6324cd89d2ef53b1c3caef17af56df4b901618043ea775ccc01) |
 
-La evidencia del hito 0 es el SHA-256 de la foto de la cámara del 2026-04-28 ([`public/obra/2026-04-28.jpeg`](../public/obra/2026-04-28.jpeg)):
+Si stellar.expert no muestra una transacción, se puede ver con su hash en [Stellar Lab](https://lab.stellar.org): red **Testnet** → *Transactions* → *Transaction dashboard*.
+
+La evidencia de la etapa 0 es el SHA-256 de la foto de la cámara del 2026-04-28 ([`public/obra/2026-04-28.jpeg`](../public/obra/2026-04-28.jpeg)):
 `2e717369ff3c4b135735866001bf185f2583542d8c0ca7bad8596529e78272fc`. Cualquiera puede recalcularlo y comparar.
 
 ## Probarlo con Stellar CLI
