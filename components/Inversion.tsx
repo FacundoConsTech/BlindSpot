@@ -37,11 +37,7 @@ export function Inversion() {
   const fotos = fotosOrdenadas(useFotos());
   const hitos = cronograma(fotos);
   const avisos = alertasDe(hitos, fotos);
-  const [vista, setVista] = useState({ fecha: fotos.at(-1)?.fecha ?? "", n: 0 });
-
-  function verFoto(fecha: string) {
-    setVista((actual) => ({ fecha, n: actual.n + 1 }));
-  }
+  const [fechaVisible, verFoto] = useState(fotos.at(-1)?.fecha ?? "");
 
   const cumplidos = hitos.filter((h) => h.estado === "cumplido" || h.estado === "cumplido_con_atraso").length;
   const conAtraso = hitos.filter((h) => h.estado === "cumplido_con_atraso").length;
@@ -100,8 +96,8 @@ export function Inversion() {
 
       <Alertas items={avisos} />
 
-      <Camara fotos={fotos} fecha={vista.fecha} seleccion={vista.n} onElegirFecha={verFoto} />
-      <LineaDeTiempo hitos={hitos} fechaVisible={vista.fecha} onVerFoto={verFoto} />
+      <Camara fotos={fotos} fecha={fechaVisible} onElegirFecha={verFoto} />
+      <LineaDeTiempo hitos={hitos} fechaVisible={fechaVisible} onVerFoto={verFoto} />
     </div>
   );
 }
