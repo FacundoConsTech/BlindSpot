@@ -13,7 +13,7 @@ Comprar en pozo hoy funciona a pura confianza. Pagás durante meses o años y lo
 1. **Una cámara fija en la obra** saca fotos sola, todos los días. Nadie sube fotos a mano: ni el comprador ni la constructora. La constructora no tiene acceso a la app; si pudiera cargar contenido, la app perdería sentido.
 2. **Un agente de IA** lee cada foto, la compara con el cronograma del boleto y marca qué avanzó y qué etapa está atrasada. El estado de cada etapa lo calcula una regla fija, no el modelo.
 3. **Le preguntás a tu obra** en un chat: "¿cómo viene?", "¿estamos atrasados respecto del boleto?". Te responde citando la foto que lo prueba.
-4. **Bóveda de pagos en Stellar.** El pago de cada etapa queda retenido en un contrato inteligente y solo se libera a la constructora cuando el agente lo confirma con la foto de la cámara. Como en una compra en pozo, se puede pagar en cuotas, y si la cámara ve avance parcial el agente libera una parte. Si la etapa vence sin avance, lo retenido vuelve al comprador. La sección Obra muestra el estado del contrato en vivo.
+4. **Bóveda de pagos en Stellar.** El pago de cada etapa queda retenido en un contrato inteligente y solo se libera a la constructora cuando el agente lo confirma con la foto de la cámara. Como en una compra en pozo, se puede pagar en cuotas, y si la cámara ve avance parcial el agente libera una parte. Si la etapa vence sin avance, lo retenido vuelve al comprador. La sección **Bóveda** muestra el contrato en vivo.
 
 ![Sección Obra: avance del cronograma, hitos vencidos, última foto de la cámara y entrega prometida](docs/img/obra.png)
 
@@ -58,9 +58,9 @@ La constructora no firma nada: solo recibe. Código y tests en [`soroban/contrac
 
 Para Ship It Argentina (BAF × Stellar):
 
-- La app publicada en una URL abierta, con el recorrido guiado, el chat y la sección Obra.
+- La app publicada en una URL abierta, con el recorrido guiado, el chat y las secciones Obra y Bóveda.
 - La bóveda desplegada en testnet, con depósitos, cuotas, liberación parcial, confirmación del agente y reclamo probados con transacciones reales.
-- En la sección Obra, **Pagos en Stellar**: el estado de cada etapa leído en vivo del contrato, la foto que la liberó y cada transacción.
+- La sección **Bóveda**: cuánto se pagó, cuánto sigue retenido, cuánto falta y cuánto volvió, leído en vivo del contrato; cada etapa con sus movimientos y transacciones, y la foto de la cámara que la liberó con un botón que recalcula su huella en el navegador y la compara con la registrada en Stellar.
 - Conectar una billetera Freighter (testnet).
 - Un video corto que lo muestra funcionando.
 

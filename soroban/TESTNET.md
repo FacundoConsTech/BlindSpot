@@ -1,7 +1,7 @@
 # Bóveda de pagos por etapa en testnet
 
 Contrato `boveda-hitos` desplegado en **Stellar testnet**. Todo es de prueba: XLM de testnet, sin valor.
-La sección Obra de la app lee este contrato en vivo (`/api/boveda`).
+La sección Bóveda de la app lee este contrato en vivo (`/api/boveda`).
 
 - **Contrato (versión 2, 2026-12-18):** [`CCDXLK56AVB2NBLIEO7SUVYPZOKMHOGNQMMNC4QKIXDYV2UALDVHQOAG`](https://stellar.expert/explorer/testnet/contract/CCDXLK56AVB2NBLIEO7SUVYPZOKMHOGNQMMNC4QKIXDYV2UALDVHQOAG). Suma cuotas (`depositar_cuota`) y liberación parcial (`liberar_parcial`).
 - **Token:** XLM nativo (`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`)
