@@ -11,9 +11,9 @@ Comprar en pozo hoy funciona a pura confianza. Pagás durante meses o años y lo
 ## Qué hace
 
 1. **Una cámara fija en la obra** saca fotos sola, todos los días. Nadie sube fotos a mano: ni el comprador ni la constructora. La constructora no tiene acceso a la app; si pudiera cargar contenido, la app perdería sentido.
-2. **Un agente de IA** lee cada foto, la compara con el cronograma del boleto y marca qué avanzó y qué hito está atrasado. El estado de cada hito lo calcula una regla fija, no el modelo.
+2. **Un agente de IA** lee cada foto, la compara con el cronograma del boleto y marca qué avanzó y qué etapa está atrasada. El estado de cada etapa lo calcula una regla fija, no el modelo.
 3. **Le preguntás a tu obra** en un chat: "¿cómo viene?", "¿estamos atrasados respecto del boleto?". Te responde citando la foto que lo prueba.
-4. **Bóveda de hitos en Stellar.** El pago de cada hito queda retenido en un contrato inteligente y solo se libera a la constructora cuando el agente lo confirma con la foto de la cámara. Si el hito vence sin evidencia, la plata vuelve al comprador.
+4. **Bóveda de pagos en Stellar.** El pago de cada etapa queda retenido en un contrato inteligente y solo se libera a la constructora cuando el agente lo confirma con la foto de la cámara. Como en una compra en pozo, se puede pagar en cuotas, y si la cámara ve avance parcial el agente libera una parte. Si la etapa vence sin avance, lo retenido vuelve al comprador. La sección Obra muestra el estado del contrato en vivo.
 
 ![Sección Obra: avance del cronograma, hitos vencidos, última foto de la cámara y entrega prometida](docs/img/obra.png)
 
@@ -26,25 +26,31 @@ sequenceDiagram
     participant A as Agente Blind Spot
     participant K as Constructora
     C->>B: agregar_hito(nombre, monto, vence)
-    C->>B: depositar(hito)
+    C->>B: depositar_cuota(hito, cuota) o depositar(hito)
     Note over B: La plata queda retenida
     A->>A: La cámara saca la foto y el agente la lee
-    alt El hito se cumplió
+    opt La cámara ve avance parcial
+        A->>B: liberar_parcial(hito, monto, hash de la foto)
+        B->>K: Transfiere esa parte
+    end
+    alt La etapa se cumplió
         A->>B: confirmar_hito(hito, hash de la foto)
-        B->>K: Transfiere el monto
+        B->>K: Transfiere lo que queda
     else Venció sin evidencia
         C->>B: reclamar(hito)
-        B->>C: Devuelve el monto
+        B->>C: Devuelve lo retenido
     end
 ```
 
 | Función | Quién firma | Qué hace |
 |---|---|---|
-| `agregar_hito` | Comprador | Carga un hito del boleto: nombre, monto y vencimiento |
-| `depositar` | Comprador | Deposita el monto del hito; queda retenido en el contrato |
-| `confirmar_hito` | Verificador (el agente) | Registra el hash SHA-256 de la foto que prueba el hito y libera la plata a la constructora |
-| `reclamar` | Comprador | Si el hito venció sin evidencia, recupera lo depositado |
-| `hito`, `hitos`, `partes` | Nadie (lectura) | Estado de un hito, de todos, y quiénes participan |
+| `agregar_hito` | Comprador | Carga una etapa del boleto: nombre, monto y vencimiento |
+| `depositar_cuota` | Comprador | Paga una cuota de la etapa; queda retenida. Cuando las cuotas completan el monto, la etapa queda fondeada |
+| `depositar` | Comprador | Deposita lo que falta de la etapa (todo, si no pagó cuotas); queda retenido |
+| `liberar_parcial` | Verificador (el agente) | Si la cámara ve avance parcial, libera una parte a la constructora y registra el hash de la foto. El resto sigue retenido |
+| `confirmar_hito` | Verificador (el agente) | Registra el hash SHA-256 de la foto que prueba la etapa y libera lo que queda a la constructora |
+| `reclamar` | Comprador | Si la etapa venció sin evidencia, recupera lo retenido (cuotas incluidas; lo liberado en parciales no vuelve) |
+| `hito`, `hitos`, `partes` | Nadie (lectura) | Estado de una etapa, de todas, y quiénes participan |
 
 La constructora no firma nada: solo recibe. Código y tests en [`soroban/contracts/boveda-hitos`](soroban/contracts/boveda-hitos).
 
@@ -53,14 +59,15 @@ La constructora no firma nada: solo recibe. Código y tests en [`soroban/contrac
 Para Ship It Argentina (BAF × Stellar):
 
 - La app publicada en una URL abierta, con el recorrido guiado, el chat y la sección Obra.
-- La bóveda de hitos desplegada en testnet, con el depósito, la confirmación del agente y el reclamo probados con transacciones reales.
-- Entrar con una billetera Freighter y ver, en una pantalla de Pagos, el estado de cada hito y la foto que lo liberó.
+- La bóveda desplegada en testnet, con depósitos, cuotas, liberación parcial, confirmación del agente y reclamo probados con transacciones reales.
+- En la sección Obra, **Pagos en Stellar**: el estado de cada etapa leído en vivo del contrato, la foto que la liberó y cada transacción.
+- Conectar una billetera Freighter (testnet).
 - Un video corto que lo muestra funcionando.
 
 ## Probalo
 
 - **App:** https://blind-spot-three-roan.vercel.app (modo demo: obra y fotos ficticias)
-- **Contrato en testnet:** [`CADYJX2R…K2GX`](https://stellar.expert/explorer/testnet/contract/CADYJX2R3Z5VVQFNAASYQCWOVBGXN3ZRKKMVECRWQRJ2KCOHOUPJK2GX). Una etapa ya se liberó con la foto de la cámara y otra, vencida sin avance, se le devolvió al comprador: [transacciones y cuentas de la demo](soroban/TESTNET.md).
+- **Contrato en testnet:** [`CCDXLK56…QOAG`](https://stellar.expert/explorer/testnet/contract/CCDXLK56AVB2NBLIEO7SUVYPZOKMHOGNQMMNC4QKIXDYV2UALDVHQOAG). Una etapa se liberó en dos partes con fotos de la cámara, otra se está pagando en cuotas y una tercera, vencida sin avance, se le devolvió al comprador: [transacciones y cuentas de la demo](soroban/TESTNET.md).
 - **Qué dijeron quienes lo probaron:** [issue #1](https://github.com/FacundoConsTech/BlindSpot/issues/1), con los cambios que salieron de ahí.
 
 ### En tu compu
