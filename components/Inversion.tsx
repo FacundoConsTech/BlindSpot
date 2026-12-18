@@ -7,6 +7,7 @@ import { alertasDe, cronograma, fotosOrdenadas } from "@/lib/reglas";
 import { Alertas } from "./Alertas";
 import { Camara } from "./Camara";
 import { LineaDeTiempo } from "./LineaDeTiempo";
+import { Pagos } from "./Pagos";
 import { useFotos } from "./Shell";
 
 function Dato({
@@ -96,8 +97,16 @@ export function Inversion() {
 
       <Alertas items={avisos} />
 
-      <Camara fotos={fotos} fecha={fechaVisible} onElegirFecha={verFoto} />
+      <div id="camara" className="scroll-mt-20">
+        <Camara fotos={fotos} fecha={fechaVisible} onElegirFecha={verFoto} />
+      </div>
       <LineaDeTiempo hitos={hitos} fechaVisible={fechaVisible} onVerFoto={verFoto} />
+      <Pagos
+        onVerFoto={(fecha) => {
+          verFoto(fecha);
+          document.getElementById("camara")?.scrollIntoView();
+        }}
+      />
     </div>
   );
 }
