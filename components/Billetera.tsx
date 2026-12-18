@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Wallet } from "lucide-react";
+import { Wallet, X } from "lucide-react";
 import { getAddress, getNetwork, isAllowed, isConnected, requestAccess } from "@stellar/freighter-api";
 
 const HORIZON = "https://horizon-testnet.stellar.org";
@@ -92,25 +92,61 @@ export function Billetera() {
 
   const aviso =
     estado.tipo === "sin-freighter"
-      ? "Instalá Freighter (freighter.app) para conectar tu billetera."
+      ? "Para conectar tu billetera necesitás Freighter, una extensión para el navegador de la compu. En el celu podés usar todo lo demás."
       : estado.tipo === "otra-red"
         ? `Freighter está en ${estado.red}: pasala a Testnet.`
         : estado.tipo === "error"
           ? estado.mensaje
           : undefined;
 
+  // El aviso se muestra como un cartel visible (no como tooltip): en el celu no hay hover.
   return (
-    <button
-      type="button"
-      onClick={conectar}
-      disabled={estado.tipo === "conectando"}
-      title={aviso ?? "Conectá tu billetera Freighter (testnet)"}
-      className="inline-flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm font-medium transition-colors hover:bg-subtle disabled:opacity-60"
-    >
-      <Wallet className="size-4" aria-hidden="true" />
-      <span className="hidden sm:inline">
-        {estado.tipo === "conectando" ? "Conectando…" : aviso ? "Revisá tu billetera" : "Conectar billetera"}
-      </span>
-    </button>
+    <div className="relative">
+      <button
+        type="button"
+        onClick={conectar}
+        disabled={estado.tipo === "conectando"}
+        aria-label="Conectar billetera Freighter (testnet)"
+        className="inline-flex h-10 items-center gap-2 rounded-md border border-line bg-surface px-3.5 text-sm font-medium transition-colors hover:bg-subtle disabled:opacity-60 sm:h-9 sm:px-3"
+      >
+        <Wallet className="size-5 sm:size-4" aria-hidden="true" />
+        {estado.tipo === "conectando" ? (
+          "Conectando…"
+        ) : (
+          <>
+            <span className="sm:hidden">Billetera</span>
+            <span className="hidden sm:inline">Conectar billetera</span>
+          </>
+        )}
+      </button>
+      {aviso && (
+        <div
+          role="status"
+          className="fixed inset-x-4 top-16 z-30 flex items-start gap-3 rounded-lg border border-line bg-surface p-3.5 text-sm shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72"
+        >
+          <div className="flex-1 space-y-2">
+            <p className="leading-snug">{aviso}</p>
+            {estado.tipo === "sin-freighter" && (
+              <a
+                href="https://www.freighter.app"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-block font-medium text-marron underline-offset-2 hover:underline"
+              >
+                Instalar Freighter →
+              </a>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setEstado({ tipo: "desconectada" })}
+            aria-label="Cerrar aviso"
+            className="-m-1.5 grid size-8 shrink-0 place-items-center rounded-md text-muted hover:bg-subtle hover:text-fg"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
