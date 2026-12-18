@@ -1,0 +1,22 @@
+{
+  "contrato": "CCDXLK56AVB2NBLIEO7SUVYPZOKMHOGNQMMNC4QKIXDYV2UALDVHQOAG",
+  "fotos": {
+    "beade57efd111acef17f92e088393bf5a2c9637a0fe6bc594d35befa76d83b88": "2026-02-10",
+    "2e717369ff3c4b135735866001bf185f2583542d8c0ca7bad8596529e78272fc": "2026-04-28"
+  },
+  "movimientos": {
+    "0": [
+      { "texto": "Depositaste 100 XLM", "tx": "ece9c3d7675c4697f92e9d05bac7de81dca2994625ebde4ab1d2cbe5186beef7" },
+      { "texto": "La cámara vio avance parcial: se liberaron 40 XLM", "tx": "db2da376e66c0586ee9fb09f5eaf876fa4354b416dcb4e71b8a0ec7742815cff" },
+      { "texto": "La cámara confirmó la etapa: se liberaron los 60 XLM restantes", "tx": "312db7e64dbae53bbe48030e17132bf6905979b4952f1d6e579bf3a072dbb287" }
+    ],
+    "1": [
+      { "texto": "Pagaste la cuota 1: 20 XLM", "tx": "158e42a1e875ade41f64ab956a8a2ca41e1cf43302aa923a9c9adfde9f46d454" },
+      { "texto": "Pagaste la cuota 2: 20 XLM", "tx": "e330fe17b6deb3721f08a20bdd99874d4ad16acbe3333ca5b4d6d176d3c739ea" }
+    ],
+    "2": [
+      { "texto": "Pagaste una cuota: 10 XLM", "tx": "6d963d79d370b4c68b3eae7a5ac45b93287ed845bbbdd130f2919d1378941d18" },
+      { "texto": "Venció sin avance: te volvieron los 10 XLM", "tx": "7e260758dd2b890522e2d89aa348703f52c10f45298a92f1d295c6b8f9191e71" }
+    ]
+  }
+}
