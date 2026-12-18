@@ -60,7 +60,8 @@ Para Ship It Argentina (BAF × Stellar):
 ## Probalo
 
 - **App:** https://blind-spot-three-roan.vercel.app (modo demo: obra y fotos ficticias)
-- **Contrato en testnet:** [`CADYJX2R…K2GX`](https://stellar.expert/explorer/testnet/contract/CADYJX2R3Z5VVQFNAASYQCWOVBGXN3ZRKKMVECRWQRJ2KCOHOUPJK2GX). Un hito ya se liberó con la foto de la cámara: [transacciones y cuentas de la demo](soroban/TESTNET.md).
+- **Contrato en testnet:** [`CADYJX2R…K2GX`](https://stellar.expert/explorer/testnet/contract/CADYJX2R3Z5VVQFNAASYQCWOVBGXN3ZRKKMVECRWQRJ2KCOHOUPJK2GX). Una etapa ya se liberó con la foto de la cámara y otra, vencida sin avance, se le devolvió al comprador: [transacciones y cuentas de la demo](soroban/TESTNET.md).
+- **Qué dijeron quienes lo probaron:** [issue #1](https://github.com/FacundoConsTech/BlindSpot/issues/1), con los cambios que salieron de ahí.
 
 ### En tu compu
 
@@ -91,7 +92,7 @@ Más detalle: [LOCAL.md](LOCAL.md) (entorno local) · [DEPLOY.md](DEPLOY.md) (Ve
 
 ## Origen
 
-Nació en la hackatón Shippear #3 (Rosario, octubre de 2026), con el equipo original ([shippear-v3/blind-spot](https://github.com/shippear-v3/blind-spot)). Este repo sigue el proyecto: interfaz tipo chat, cámara como única evidencia y la bóveda de hitos en Stellar.
+Nació en la hackatón Shippear #3 (Rosario, octubre de 2026), con el equipo original ([shippear-v3/blind-spot](https://github.com/shippear-v3/blind-spot)). Este repo sigue el proyecto: interfaz tipo chat, cámara como única evidencia y la bóveda de pagos por etapa en Stellar.
 
 ---
 
