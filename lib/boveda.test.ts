@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import datos from "../data/boveda.json";
-import { normalizar } from "./boveda";
+import { hashDeFoto, normalizar, resumen } from "./boveda";
 
 test("normaliza lo que devuelve el contrato: stroops a XLM y la foto de la evidencia", () => {
   const hash = Object.keys(datos.fotos)[1];
@@ -43,4 +43,28 @@ test("cada hash de evidencia es el SHA-256 de su foto de la obra", () => {
     const foto = readFileSync(join(process.cwd(), "public", "obra", `${fecha}.jpeg`));
     assert.equal(createHash("sha256").update(foto).digest("hex"), hash, fecha);
   }
+});
+
+test("resumen suma lo pagado, lo retenido, lo que falta y lo devuelto", () => {
+  const etapas = normalizar([
+    // Pagada en dos partes: 100 liberados.
+    { nombre: "Estructura", monto: BigInt(1_000_000_000), depositado: BigInt(1_000_000_000), liberado: BigInt(1_000_000_000), vence: BigInt(1), estado: ["Liberado"] },
+    // En cuotas: 40 retenidos y 20 por pagar.
+    { nombre: "Mampostería", monto: BigInt(600_000_000), depositado: BigInt(400_000_000), liberado: BigInt(0), vence: BigInt(1), estado: ["Pendiente"] },
+    // Vencida: los 10 de la cuota volvieron; no cuenta como "falta pagar".
+    { nombre: "Instalaciones", monto: BigInt(300_000_000), depositado: BigInt(0), liberado: BigInt(0), vence: BigInt(1), estado: ["Devuelto"] },
+  ]);
+  assert.deepEqual(resumen(etapas), { pagado: 100, retenido: 40, faltaPagar: 20, devuelto: 10 });
+});
+
+test("una liberación parcial cuenta como pagada y el resto sigue retenido", () => {
+  const etapas = normalizar([
+    { nombre: "Estructura", monto: BigInt(1_000_000_000), depositado: BigInt(1_000_000_000), liberado: BigInt(400_000_000), vence: BigInt(1), estado: ["Fondeado"] },
+  ]);
+  assert.deepEqual(resumen(etapas), { pagado: 40, retenido: 60, faltaPagar: 0, devuelto: 0 });
+});
+
+test("hashDeFoto devuelve la huella registrada de cada foto", () => {
+  assert.equal(hashDeFoto("2026-04-28"), "2e717369ff3c4b135735866001bf185f2583542d8c0ca7bad8596529e78272fc");
+  assert.equal(hashDeFoto("2026-01-01"), null);
 });
