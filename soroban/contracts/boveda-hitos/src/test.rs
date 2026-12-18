@@ -157,6 +157,133 @@ fn lista_todos_los_hitos() {
     assert_eq!(e.boveda.hitos().len(), 2);
 }
 
+#[test]
+fn las_cuotas_completan_el_hito() {
+    let e = escenario();
+    let saldo_inicial = e.token.balance(&e.comprador);
+    let vence = e.env.ledger().timestamp() + UN_MES;
+    let id = e
+        .boveda
+        .agregar_hito(&String::from_str(&e.env, "Mampostería"), &MONTO, &vence);
+
+    e.boveda.depositar_cuota(&id, &(MONTO / 4));
+    e.boveda.depositar_cuota(&id, &(MONTO / 4));
+    let hito = e.boveda.hito(&id);
+    assert_eq!(hito.depositado, MONTO / 2);
+    assert_eq!(hito.estado, Estado::Pendiente);
+
+    e.boveda.depositar_cuota(&id, &(MONTO / 2));
+    assert_eq!(e.boveda.hito(&id).estado, Estado::Fondeado);
+    assert_eq!(e.token.balance(&e.boveda.address), MONTO);
+    assert_eq!(e.token.balance(&e.comprador), saldo_inicial - MONTO);
+}
+
+#[test]
+fn una_cuota_no_puede_pasarse_del_monto() {
+    let e = escenario();
+    let vence = e.env.ledger().timestamp() + UN_MES;
+    let id = e
+        .boveda
+        .agregar_hito(&String::from_str(&e.env, "Mampostería"), &MONTO, &vence);
+    e.boveda.depositar_cuota(&id, &(MONTO / 2));
+
+    assert_eq!(e.boveda.try_depositar_cuota(&id, &MONTO), Err(Ok(error(Error::MontoInvalido))));
+    assert_eq!(e.boveda.try_depositar_cuota(&id, &0), Err(Ok(error(Error::MontoInvalido))));
+}
+
+#[test]
+fn depositar_completa_lo_que_falta_despues_de_las_cuotas() {
+    let e = escenario();
+    let saldo_inicial = e.token.balance(&e.comprador);
+    let vence = e.env.ledger().timestamp() + UN_MES;
+    let id = e
+        .boveda
+        .agregar_hito(&String::from_str(&e.env, "Mampostería"), &MONTO, &vence);
+    e.boveda.depositar_cuota(&id, &(MONTO / 4));
+    e.boveda.depositar(&id);
+
+    assert_eq!(e.token.balance(&e.boveda.address), MONTO);
+    assert_eq!(e.token.balance(&e.comprador), saldo_inicial - MONTO);
+    assert_eq!(e.boveda.hito(&id).estado, Estado::Fondeado);
+}
+
+#[test]
+fn la_liberacion_parcial_paga_una_parte_y_confirmar_el_resto() {
+    let e = escenario();
+    let vence = e.env.ledger().timestamp() + UN_MES;
+    let id = e
+        .boveda
+        .agregar_hito(&String::from_str(&e.env, "Estructura hasta piso 2"), &MONTO, &vence);
+    e.boveda.depositar(&id);
+
+    let parte = MONTO * 4 / 10;
+    e.boveda.liberar_parcial(&id, &parte, &foto(&e.env));
+    assert_eq!(e.token.balance(&e.constructora), parte);
+    assert_eq!(e.token.balance(&e.boveda.address), MONTO - parte);
+    let hito = e.boveda.hito(&id);
+    assert_eq!(hito.liberado, parte);
+    assert_eq!(hito.estado, Estado::Fondeado);
+
+    e.boveda.confirmar_hito(&id, &foto(&e.env));
+    assert_eq!(e.token.balance(&e.constructora), MONTO);
+    assert_eq!(e.token.balance(&e.boveda.address), 0);
+    assert_eq!(e.boveda.hito(&id).estado, Estado::Liberado);
+}
+
+#[test]
+fn la_liberacion_parcial_no_puede_liberar_todo_ni_sin_plata() {
+    let e = escenario();
+    let vence = e.env.ledger().timestamp() + UN_MES;
+    let id = e
+        .boveda
+        .agregar_hito(&String::from_str(&e.env, "Estructura"), &MONTO, &vence);
+
+    let sin_plata = e.boveda.try_liberar_parcial(&id, &(MONTO / 2), &foto(&e.env));
+    assert_eq!(sin_plata, Err(Ok(error(Error::EstadoInvalido))));
+
+    e.boveda.depositar(&id);
+    let todo = e.boveda.try_liberar_parcial(&id, &MONTO, &foto(&e.env));
+    assert_eq!(todo, Err(Ok(error(Error::MontoInvalido))));
+}
+
+#[test]
+fn reclamar_devuelve_solo_lo_retenido_despues_de_una_parcial() {
+    let e = escenario();
+    let saldo_inicial = e.token.balance(&e.comprador);
+    let vence = e.env.ledger().timestamp() + UN_MES;
+    let id = e
+        .boveda
+        .agregar_hito(&String::from_str(&e.env, "Instalaciones"), &MONTO, &vence);
+    e.boveda.depositar(&id);
+    let parte = MONTO * 3 / 10;
+    e.boveda.liberar_parcial(&id, &parte, &foto(&e.env));
+
+    e.env.ledger().with_mut(|l| l.timestamp = vence + 1);
+    e.boveda.reclamar(&id);
+
+    assert_eq!(e.token.balance(&e.constructora), parte);
+    assert_eq!(e.token.balance(&e.comprador), saldo_inicial - parte);
+    assert_eq!(e.token.balance(&e.boveda.address), 0);
+    assert_eq!(e.boveda.hito(&id).estado, Estado::Devuelto);
+}
+
+#[test]
+fn reclamar_devuelve_las_cuotas_de_un_hito_incompleto() {
+    let e = escenario();
+    let saldo_inicial = e.token.balance(&e.comprador);
+    let vence = e.env.ledger().timestamp() + UN_MES;
+    let id = e
+        .boveda
+        .agregar_hito(&String::from_str(&e.env, "Terminaciones"), &MONTO, &vence);
+    e.boveda.depositar_cuota(&id, &(MONTO / 4));
+
+    e.env.ledger().with_mut(|l| l.timestamp = vence + 1);
+    e.boveda.reclamar(&id);
+
+    assert_eq!(e.token.balance(&e.comprador), saldo_inicial);
+    assert_eq!(e.boveda.hito(&id).estado, Estado::Devuelto);
+}
+
 fn error(e: Error) -> soroban_sdk::Error {
     e.into()
 }

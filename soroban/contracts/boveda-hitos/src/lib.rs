@@ -6,6 +6,10 @@
 //! Blind Spot, que mira la cámara de obra) confirma el hito y deja registrado el
 //! hash de la foto que lo prueba. Si el hito vence sin evidencia, el comprador
 //! recupera lo depositado. La constructora no firma nada: solo recibe.
+//!
+//! Como en una compra en pozo, el comprador puede pagar cada etapa en cuotas
+//! (`depositar_cuota`), y el verificador puede liberar una parte cuando la cámara
+//! muestra avance parcial (`liberar_parcial`).
 
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, panic_with_error, token, Address, BytesN, Env,
@@ -19,7 +23,7 @@ const UMBRAL_VIDA: u32 = 120_960;
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Estado {
-    /// Cargado desde el boleto, todavía sin plata.
+    /// Cargado desde el boleto; puede tener cuotas depositadas pero no el total.
     Pendiente,
     /// El comprador depositó; la plata está retenida en el contrato.
     Fondeado,
@@ -33,8 +37,12 @@ pub enum Estado {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Hito {
     pub nombre: String,
-    /// En la unidad mínima del token (stroops para XLM: 1 XLM = 10.000.000).
+    /// Total de la etapa, en la unidad mínima del token (stroops para XLM: 1 XLM = 10.000.000).
     pub monto: i128,
+    /// Lo que el comprador ya depositó (en cuotas o de una vez).
+    pub depositado: i128,
+    /// Lo que ya pasó a la constructora. En el contrato queda `depositado - liberado`.
+    pub liberado: i128,
     /// Fecha límite del boleto, en segundos Unix.
     pub vence: u64,
     pub estado: Estado,
@@ -68,6 +76,7 @@ pub enum Error {
     TodaviaNoVence = 3,
     MontoInvalido = 4,
     FechaInvalida = 5,
+    SinSaldoRetenido = 6,
 }
 
 #[contractevent]
@@ -93,6 +102,25 @@ pub struct HitoLiberado {
     #[topic]
     pub id: u32,
     pub monto: i128,
+    pub evidencia: BytesN<32>,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CuotaDepositada {
+    #[topic]
+    pub id: u32,
+    pub cuota: i128,
+    pub depositado: i128,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct LiberacionParcial {
+    #[topic]
+    pub id: u32,
+    pub monto: i128,
+    pub liberado: i128,
     pub evidencia: BytesN<32>,
 }
 
@@ -141,6 +169,8 @@ impl BovedaHitos {
             &Hito {
                 nombre,
                 monto,
+                depositado: 0,
+                liberado: 0,
                 vence,
                 estado: Estado::Pendiente,
                 evidencia: None,
@@ -152,7 +182,8 @@ impl BovedaHitos {
         id
     }
 
-    /// El comprador deposita el monto del hito. Queda retenido en el contrato.
+    /// El comprador deposita lo que falta del hito (todo, si no pagó cuotas).
+    /// Queda retenido en el contrato.
     pub fn depositar(env: Env, id: u32) {
         let partes = partes(&env);
         partes.comprador.require_auth();
@@ -160,14 +191,49 @@ impl BovedaHitos {
         if hito.estado != Estado::Pendiente {
             panic_with_error!(&env, Error::EstadoInvalido);
         }
+        let falta = hito.monto - hito.depositado;
         token::TokenClient::new(&env, &partes.token).transfer(
             &partes.comprador,
             env.current_contract_address(),
-            &hito.monto,
+            &falta,
         );
+        hito.depositado = hito.monto;
         hito.estado = Estado::Fondeado;
         guardar_hito(&env, id, &hito);
         HitoFondeado { id, monto: hito.monto }.publish(&env);
+    }
+
+    /// El comprador paga una cuota del hito. Queda retenida en el contrato; cuando
+    /// las cuotas completan el monto, el hito pasa a Fondeado.
+    pub fn depositar_cuota(env: Env, id: u32, cuota: i128) {
+        let partes = partes(&env);
+        partes.comprador.require_auth();
+        let mut hito = leer_hito(&env, id);
+        if hito.estado != Estado::Pendiente {
+            panic_with_error!(&env, Error::EstadoInvalido);
+        }
+        if cuota <= 0 || hito.depositado + cuota > hito.monto {
+            panic_with_error!(&env, Error::MontoInvalido);
+        }
+        token::TokenClient::new(&env, &partes.token).transfer(
+            &partes.comprador,
+            env.current_contract_address(),
+            &cuota,
+        );
+        hito.depositado += cuota;
+        if hito.depositado == hito.monto {
+            hito.estado = Estado::Fondeado;
+        }
+        guardar_hito(&env, id, &hito);
+        CuotaDepositada {
+            id,
+            cuota,
+            depositado: hito.depositado,
+        }
+        .publish(&env);
+        if hito.estado == Estado::Fondeado {
+            HitoFondeado { id, monto: hito.monto }.publish(&env);
+        }
     }
 
     /// Solo el verificador (el agente de Blind Spot) puede confirmar un hito, y
@@ -180,41 +246,80 @@ impl BovedaHitos {
         if hito.estado != Estado::Fondeado {
             panic_with_error!(&env, Error::EstadoInvalido);
         }
+        let resto = hito.monto - hito.liberado;
         token::TokenClient::new(&env, &partes.token).transfer(
             &env.current_contract_address(),
             &partes.constructora,
-            &hito.monto,
+            &resto,
         );
+        hito.liberado = hito.monto;
         hito.estado = Estado::Liberado;
         hito.evidencia = Some(evidencia.clone());
         guardar_hito(&env, id, &hito);
         HitoLiberado {
             id,
-            monto: hito.monto,
+            monto: resto,
             evidencia,
         }
         .publish(&env);
     }
 
-    /// Si el hito venció y la cámara nunca lo confirmó, el comprador recupera la plata.
+    /// El verificador libera una parte del hito cuando la cámara muestra avance
+    /// parcial (por ejemplo, la mitad de la mampostería). Deja el hash de la foto.
+    /// El resto sigue retenido hasta `confirmar_hito`, o vuelve con `reclamar`.
+    pub fn liberar_parcial(env: Env, id: u32, monto: i128, evidencia: BytesN<32>) {
+        let partes = partes(&env);
+        partes.verificador.require_auth();
+        let mut hito = leer_hito(&env, id);
+        if hito.estado != Estado::Fondeado {
+            panic_with_error!(&env, Error::EstadoInvalido);
+        }
+        // Liberar todo es confirmar el hito: la parcial tiene que dejar algo retenido.
+        if monto <= 0 || hito.liberado + monto >= hito.monto {
+            panic_with_error!(&env, Error::MontoInvalido);
+        }
+        token::TokenClient::new(&env, &partes.token).transfer(
+            &env.current_contract_address(),
+            &partes.constructora,
+            &monto,
+        );
+        hito.liberado += monto;
+        hito.evidencia = Some(evidencia.clone());
+        guardar_hito(&env, id, &hito);
+        LiberacionParcial {
+            id,
+            monto,
+            liberado: hito.liberado,
+            evidencia,
+        }
+        .publish(&env);
+    }
+
+    /// Si el hito venció y la cámara nunca lo confirmó, el comprador recupera lo
+    /// que sigue retenido (cuotas incluidas; lo liberado en parciales no vuelve).
     pub fn reclamar(env: Env, id: u32) {
         let partes = partes(&env);
         partes.comprador.require_auth();
         let mut hito = leer_hito(&env, id);
-        if hito.estado != Estado::Fondeado {
+        if hito.estado != Estado::Fondeado && hito.estado != Estado::Pendiente {
             panic_with_error!(&env, Error::EstadoInvalido);
         }
         if env.ledger().timestamp() <= hito.vence {
             panic_with_error!(&env, Error::TodaviaNoVence);
         }
+        let retenido = hito.depositado - hito.liberado;
+        if retenido <= 0 {
+            panic_with_error!(&env, Error::SinSaldoRetenido);
+        }
         token::TokenClient::new(&env, &partes.token).transfer(
             &env.current_contract_address(),
             &partes.comprador,
-            &hito.monto,
+            &retenido,
         );
+        hito.depositado = hito.liberado;
         hito.estado = Estado::Devuelto;
         guardar_hito(&env, id, &hito);
-        HitoDevuelto { id, monto: hito.monto }.publish(&env);
+        HitoDevuelto { id, monto: retenido }.publish(&env);
     }
 
     pub fn hito(env: Env, id: u32) -> Hito {
