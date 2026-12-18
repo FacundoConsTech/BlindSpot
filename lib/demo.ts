@@ -76,6 +76,6 @@ export async function respuestaDemo(
     : "";
   return {
     herramientas: ["ver_observaciones", "ver_cronograma"],
-    texto: `La última foto es del ${fechaLarga(ultima.fecha)}: la obra está en **${etapa(ultima)}**. ${ultima.descripcion} (foto del ${ultima.fecha})\nVan ${cumplidos.length} de ${hitos.length} hitos del boleto cumplidos; la entrega prometida es el ${fechaLarga(proyecto.entrega_prometida)}.${alerta}`,
+    texto: `La última foto es del ${fechaLarga(ultima.fecha)}: la obra está en **${etapa(ultima)}**. ${ultima.descripcion} (foto del ${ultima.fecha})\nVan ${cumplidos.length} de ${hitos.length} etapas del boleto cumplidas; la entrega prometida es el ${fechaLarga(proyecto.entrega_prometida)}.${alerta}`,
   };
 }
