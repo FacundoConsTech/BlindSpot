@@ -12,6 +12,7 @@ import {
   HandCoins,
   LoaderCircle,
   RefreshCw,
+  Rotate3d,
   ShieldAlert,
   ShieldCheck,
   Undo2,
@@ -28,6 +29,7 @@ import {
   type TipoMovimiento,
 } from "@/lib/boveda";
 import { fechaLarga } from "@/lib/fechas";
+import { ETIQUETA_PRUEBA, pruebaDeEtapa } from "@/lib/pruebas";
 
 type Lectura =
   | { tipo: "cargando" }
@@ -63,6 +65,17 @@ const MOVIMIENTO: Record<TipoMovimiento, { icono: LucideIcon; clase: string; des
   liberacion: { icono: CheckCircle2, clase: "bg-ok-bg text-ok", destino: "a la constructora" },
   devolucion: { icono: Undo2, clase: "bg-vencido-bg text-vencido", destino: "a vos" },
 };
+
+function ChipPrueba({ id }: { id: number }) {
+  const prueba = pruebaDeEtapa(id);
+  return (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-muted">
+      {prueba !== "recorrido" && <Camera className="size-3.5" aria-hidden="true" />}
+      {prueba !== "camara" && <Rotate3d className="size-3.5" aria-hidden="true" />}
+      {ETIQUETA_PRUEBA[prueba]}
+    </span>
+  );
+}
 
 function Barra({ etapa, alta = false }: { etapa: EtapaBoveda; alta?: boolean }) {
   const pct = (n: number) => `${Math.min(100, (n / etapa.monto) * 100)}%`;
@@ -239,12 +252,17 @@ function Detalle({ etapa }: { etapa: EtapaBoveda }) {
         <p className="text-sm text-muted tabular-nums">
           {xlm(etapa.monto)} · vence el {fechaLarga(fechaArgentina(etapa.vence))}
         </p>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+          Se confirma con <ChipPrueba id={etapa.id} />
+        </p>
       </header>
 
       {etapa.estado === "Devuelto" ? (
         <p className="flex items-start gap-2 rounded-xl bg-vencido-bg px-4 py-3 text-sm text-vencido">
           <Undo2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          La etapa venció y la cámara nunca la vio terminada: lo que habías depositado volvió a tu billetera.
+          {pruebaDeEtapa(etapa.id) === "recorrido"
+            ? "La etapa venció sin un recorrido 360 que la mostrara terminada: lo que habías depositado volvió a tu billetera."
+            : "La etapa venció y la cámara nunca la vio terminada: lo que habías depositado volvió a tu billetera."}
         </p>
       ) : (
         <div className="flex flex-col gap-3">
@@ -413,7 +431,7 @@ export function Boveda() {
           <h1 className="text-3xl font-medium tracking-tight">Bóveda</h1>
           <p className="text-sm leading-relaxed text-muted">
             El pago de cada etapa queda guardado en un contrato de Stellar. Pasa a la constructora solo cuando la
-            cámara confirma el avance; si la etapa vence sin avance, vuelve a vos.
+            cámara fija o el recorrido 360 confirman el avance; si la etapa vence sin prueba, vuelve a vos.
           </p>
         </div>
         <span className="inline-flex shrink-0 items-center gap-2 self-start whitespace-nowrap rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-medium sm:self-auto">
@@ -458,7 +476,7 @@ export function Boveda() {
                   clase="bg-pizarra-bg text-pizarra"
                   etiqueta="Retenido en la bóveda"
                   valor={xlm(totales.retenido)}
-                  detalle="Espera que la cámara confirme"
+                  detalle="Espera que se confirme el avance"
                 />
                 <Tarjeta
                   icono={Coins}
@@ -472,7 +490,7 @@ export function Boveda() {
                   clase="bg-vencido-bg text-vencido"
                   etiqueta="Devuelto a vos"
                   valor={xlm(totales.devuelto)}
-                  detalle="Etapas vencidas sin avance"
+                  detalle="Etapas vencidas sin prueba"
                 />
               </>
             )}
@@ -518,9 +536,10 @@ export function Boveda() {
                               <span className="shrink-0 text-sm font-semibold tabular-nums">{xlm(e.monto)}</span>
                             </div>
                             <Barra etapa={e} />
-                            <span className={`self-start rounded-full px-2 py-0.5 text-xs font-medium ${clase}`}>
-                              {texto}
-                            </span>
+                            <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${clase}`}>{texto}</span>
+                              <ChipPrueba id={e.id} />
+                            </div>
                           </button>
                         </li>
                       );

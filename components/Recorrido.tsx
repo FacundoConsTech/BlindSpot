@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowDown, Building2, Camera, Lock, Sparkles, User } from "lucide-react";
+import { ArrowDown, Building2, Camera, Lock, Rotate3d, Sparkles, User } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Logotipo } from "./Logo";
 
@@ -9,7 +9,8 @@ import { Logotipo } from "./Logo";
 const NODOS = {
   vos: { x: 70, y: 150, nombre: "Vos", Icono: User },
   agente: { x: 220, y: 56, nombre: "Blind Spot", Icono: Sparkles },
-  camara: { x: 370, y: 56, nombre: "Cámara", Icono: Camera },
+  camara: { x: 370, y: 56, nombre: "Cámara fija", Icono: Camera },
+  visita: { x: 370, y: 150, nombre: "Recorrido 360", Icono: Rotate3d },
   boveda: { x: 220, y: 244, nombre: "Bóveda", Icono: Lock },
   constructora: { x: 370, y: 244, nombre: "Constructora", Icono: Building2 },
 } satisfies Record<string, { x: number; y: number; nombre: string; Icono: LucideIcon }>;
@@ -20,6 +21,7 @@ const ARISTAS: [Nodo, Nodo][] = [
   ["vos", "agente"],
   ["vos", "boveda"],
   ["camara", "agente"],
+  ["visita", "agente"],
   ["agente", "boveda"],
   ["boveda", "constructora"],
 ];
@@ -30,6 +32,7 @@ type Paso = {
   // Recorrido del puntito, de nodo en nodo, y lo que lleva.
   ruta: Nodo[];
   lleva?: string;
+  nota?: string;
 };
 
 const PASOS: Paso[] = [
@@ -46,25 +49,32 @@ const PASOS: Paso[] = [
     lleva: "XLM",
   },
   {
-    titulo: "La cámara mira la obra",
-    texto: "Una cámara fija saca una foto por día. Nadie la carga a mano, así que la constructora no elige qué mostrar.",
+    titulo: "La cámara fija mira la obra por fuera",
+    texto: "Puesta en altura, saca una foto por día de lo que se ve desde afuera: excavación, estructura y fachada. Nadie la carga a mano, así que la constructora no elige qué mostrar.",
     ruta: ["camara", "agente"],
     lleva: "foto",
   },
   {
+    titulo: "El recorrido 360 la muestra por dentro",
+    texto: "Lo que la cámara fija no ve, como las instalaciones, lo registra un veedor independiente ambiente por ambiente, antes de que se tape. Si falta uno, la etapa no se confirma.",
+    ruta: ["visita", "agente"],
+    lleva: "360",
+    nota: "En desarrollo: por ahora la app muestra un ejemplo dibujado.",
+  },
+  {
     titulo: "El agente compara",
-    texto: "La IA compara la foto con el cronograma del boleto y marca qué avanzó. Si una etapa se atrasa, te avisa.",
+    texto: "La IA compara esas imágenes con el cronograma del boleto y marca qué avanzó. Si una etapa se atrasa, te avisa.",
     ruta: ["agente"],
   },
   {
     titulo: "Se libera el pago",
-    texto: "Si la foto prueba que la etapa se terminó, el agente firma y la bóveda le paga a la constructora. En la red queda la huella de la foto que lo justificó.",
+    texto: "Si las imágenes prueban que la etapa se terminó, el agente firma y la bóveda le paga a la constructora. En la red queda la huella de la imagen que lo justificó.",
     ruta: ["agente", "boveda", "constructora"],
     lleva: "pago",
   },
   {
     titulo: "Si no avanza, la plata vuelve",
-    texto: "Si la etapa vence y la cámara no la ve terminada, reclamás y la bóveda te devuelve lo que depositaste.",
+    texto: "Si la etapa vence y ni la cámara ni el recorrido la muestran terminada, reclamás y la bóveda te devuelve lo que depositaste.",
     ruta: ["boveda", "vos"],
     lleva: "XLM",
   },
@@ -76,7 +86,7 @@ const PASOS: Paso[] = [
   },
 ];
 
-const ANCHO = 124;
+const ANCHO = 136;
 const ALTO = 44;
 
 function trazo(ruta: Nodo[]) {
@@ -149,8 +159,8 @@ function Diagrama({ paso }: { paso: Paso }) {
               stroke={on ? "var(--marron)" : "var(--line)"}
               strokeWidth={on ? 1.5 : 1}
             />
-            <Icono x={x - ANCHO / 2 + 14} y={y - 9} width={18} height={18} color={on ? "var(--marron)" : "var(--muted)"} strokeWidth={1.75} />
-            <text x={x - ANCHO / 2 + 40} y={y + 5} fontSize={13} fontWeight={500} fill="var(--fg)">
+            <Icono x={x - ANCHO / 2 + 11} y={y - 9} width={18} height={18} color={on ? "var(--marron)" : "var(--muted)"} strokeWidth={1.75} />
+            <text x={x - ANCHO / 2 + 36} y={y + 5} fontSize={13} fontWeight={500} fill="var(--fg)">
               {nombre}
             </text>
           </g>
@@ -203,7 +213,7 @@ export function Recorrido() {
           Tu depto en pozo, visto por una cámara.
         </h1>
         <p className="animar-entrada max-w-xl text-pretty text-[16px] leading-relaxed text-fg/75" style={{ animationDelay: "80ms" }}>
-          Blind Spot sigue la obra con una cámara fija, la compara con lo que prometió el boleto y solo libera tu pago cuando la foto prueba el avance.
+          Blind Spot sigue la obra por fuera con una cámara fija y por dentro con un recorrido 360, la compara con lo que prometió el boleto y solo libera tu pago cuando las imágenes prueban el avance.
         </p>
         <div className="animar-entrada flex flex-wrap justify-center gap-3" style={{ animationDelay: "160ms" }}>
           <button
@@ -248,6 +258,9 @@ export function Recorrido() {
               </span>
               <h2 className="text-balance text-2xl font-medium tracking-tight sm:text-3xl">{paso.titulo}</h2>
               <p className="max-w-md text-pretty leading-relaxed text-muted">{paso.texto}</p>
+              {paso.nota && (
+                <p className="mt-1 max-w-md self-start rounded-md bg-marron-bg px-3 py-1.5 text-sm text-marron">{paso.nota}</p>
+              )}
               {indice === PASOS.length - 1 && (
                 <button
                   type="button"

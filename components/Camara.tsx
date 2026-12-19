@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
   CalendarRange,
+  Cctv,
   ChevronLeft,
   ChevronRight,
-  Image as ImageIcon,
+  Rotate3d,
 } from "lucide-react";
 import { cronograma, proyecto } from "@/lib/datos";
 import { estadoTarea } from "@/lib/cronograma";
@@ -16,6 +17,7 @@ import { FotoObra } from "./FotoObra";
 import { Bloque } from "./obra/Bloque";
 import { DetalleTarea } from "./obra/DetalleTarea";
 import { Gantt } from "./obra/Gantt";
+import { Recorrido360 } from "./obra/Recorrido360";
 
 function Etapas({ etapa }: { etapa: ObservacionConFoto["etapa"] }) {
   const actual = (ETAPAS as readonly string[]).indexOf(etapa);
@@ -58,7 +60,13 @@ function Etapas({ etapa }: { etapa: ObservacionConFoto["etapa"] }) {
   );
 }
 
-type Vista = "fotos" | "cronograma";
+type Vista = "fotos" | "recorrido" | "cronograma";
+
+const BAJADA: Record<Vista, string> = {
+  fotos: "Cada foto de la cámara fija: lo que se ve desde afuera.",
+  recorrido: "El interior de tu departamento, que la cámara fija no puede ver.",
+  cronograma: "El plan de la constructora contra el avance real de cada tarea.",
+};
 
 const tareaInicial =
   cronograma.find((t) =>
@@ -112,9 +120,7 @@ export function Camara({
             Durante la obra
           </h2>
           <p className="text-sm text-muted">
-            {vista === "fotos"
-              ? "Cada foto de la cámara, con lo que avanzó."
-              : "El plan de la constructora contra el avance real de cada tarea."}
+            {BAJADA[vista]}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -125,7 +131,12 @@ export function Camara({
           >
             {(
               [
-                { id: "fotos", etiqueta: "Fotos", Icono: ImageIcon },
+                { id: "fotos", etiqueta: "Cámara fija", Icono: Cctv },
+                {
+                  id: "recorrido",
+                  etiqueta: "Recorrido 360",
+                  Icono: Rotate3d,
+                },
                 {
                   id: "cronograma",
                   etiqueta: "Cronograma",
@@ -138,10 +149,10 @@ export function Camara({
                 type="button"
                 aria-pressed={vista === id}
                 onClick={() => setVista(id)}
-                className="inline-flex h-7 items-center gap-1.5 rounded px-2.5 text-sm font-medium text-muted hover:text-fg aria-pressed:bg-surface aria-pressed:text-fg aria-pressed:shadow-sm"
+                className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded px-2 text-xs font-medium text-muted hover:text-fg sm:px-2.5 sm:text-sm aria-pressed:bg-surface aria-pressed:text-fg aria-pressed:shadow-sm"
               >
                 <Icono
-                  className="size-4"
+                  className="hidden size-4 sm:block"
                   strokeWidth={2.25}
                   aria-hidden="true"
                 />
@@ -152,7 +163,9 @@ export function Camara({
         </div>
       </div>
 
-      {vista === "cronograma" && tarea ? (
+      {vista === "recorrido" ? (
+        <Recorrido360 />
+      ) : vista === "cronograma" && tarea ? (
         <div className="flex min-w-0 flex-col gap-4">
           <Gantt
             tareas={cronograma}
