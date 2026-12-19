@@ -10,10 +10,11 @@ Comprar en pozo hoy funciona a pura confianza. Pagás durante meses o años y lo
 
 ## Qué hace
 
-1. **Una cámara fija en la obra** saca fotos sola, todos los días. Nadie sube fotos a mano: ni el comprador ni la constructora. La constructora no tiene acceso a la app; si pudiera cargar contenido, la app perdería sentido.
-2. **Un agente de IA** lee cada foto, la compara con el cronograma del boleto y marca qué avanzó y qué etapa está atrasada. El estado de cada etapa lo calcula una regla fija, no el modelo.
-3. **Le preguntás a tu obra** en un chat: "¿cómo viene?", "¿estamos atrasados respecto del boleto?". Te responde citando la foto que lo prueba.
-4. **Bóveda de pagos en Stellar.** El pago de cada etapa queda retenido en un contrato inteligente y solo se libera a la constructora cuando el agente lo confirma con la foto de la cámara. Como en una compra en pozo, se puede pagar en cuotas, y si la cámara ve avance parcial el agente libera una parte. Si la etapa vence sin avance, lo retenido vuelve al comprador. La sección **Bóveda** muestra el contrato en vivo.
+1. **Una cámara fija en la obra** saca fotos sola, todos los días. Nadie sube fotos a mano: ni el comprador ni la constructora. La constructora no tiene acceso a la app; si pudiera cargar contenido, la app perdería sentido. Ve lo exterior: excavación, estructura y fachada.
+2. **Un recorrido 360 por dentro** cubre lo que la cámara fija no puede ver, como las instalaciones. Lo hace un veedor independiente, nunca la constructora, por puntos obligatorios y antes de que se tape. *En desarrollo: hoy la sección Obra muestra un ejemplo dibujado; todavía no hay recorridos reales.*
+3. **Un agente de IA** lee cada foto, la compara con el cronograma del boleto y marca qué avanzó y qué etapa está atrasada. El estado de cada etapa lo calcula una regla fija, no el modelo.
+4. **Le preguntás a tu obra** en un chat: "¿cómo viene?", "¿estamos atrasados respecto del boleto?". Te responde citando la foto que lo prueba.
+5. **Bóveda de pagos en Stellar.** El pago de cada etapa queda retenido en un contrato inteligente y solo se libera a la constructora cuando el agente lo confirma con la foto de la cámara. Como en una compra en pozo, se puede pagar en cuotas, y si la cámara ve avance parcial el agente libera una parte. Si la etapa vence sin avance, lo retenido vuelve al comprador. La sección **Bóveda** muestra el contrato en vivo y con qué se confirma cada etapa: cámara fija, recorrido 360 o las dos.
 
 ![Sección Obra: avance del cronograma, hitos vencidos, última foto de la cámara y entrega prometida](docs/img/obra.png)
 
