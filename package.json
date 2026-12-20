@@ -32,5 +32,13 @@
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@vercel/cli-config": {
+      "zod": "$zod"
+    },
+    "@stellar/freighter-api": {
+      "semver": "^7.8.6"
+    }
   }
 }
