@@ -3,6 +3,8 @@ export const PREGUNTAS = [
   "¿Estamos atrasados respecto del boleto?",
   "¿Qué cambió desde febrero?",
   "¿Quién es la constructora?",
+  "¿Cuánto pagué y cuánto sigue retenido?",
+  "¿Cómo se controla lo de adentro?",
 ];
 
 export function fechasCitadas(texto: string) {
