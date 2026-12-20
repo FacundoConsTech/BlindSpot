@@ -3,13 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowRight,
   ArrowUp,
   BellRing,
   CalendarRange,
   Camera,
   Check,
   ClipboardList,
+  Rotate3d,
   ShieldCheck,
+  Vault,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { constructora, proyecto } from "@/lib/datos";
@@ -31,6 +34,8 @@ const PASOS: Record<string, { texto: string; Icono: LucideIcon }> = {
   ver_observaciones: { texto: "Miró las fotos de la cámara", Icono: Camera },
   ver_cronograma: { texto: "Revisó el cronograma del boleto", Icono: CalendarRange },
   ver_constructora: { texto: "Consultó la ficha de la constructora", Icono: ClipboardList },
+  ver_boveda: { texto: "Leyó la bóveda en Stellar", Icono: Vault },
+  ver_recorrido: { texto: "Revisó el plan del recorrido 360", Icono: Rotate3d },
 };
 
 const COLOR_FICHA: Record<EstadoIndicador, string> = {
@@ -157,6 +162,18 @@ function TarjetaConstructora() {
   );
 }
 
+function EnlaceSeccion({ href, texto }: { href: string; texto: string }) {
+  return (
+    <Link
+      href={href}
+      className="inline-flex h-9 items-center gap-2 self-start rounded-md border border-line bg-surface px-3.5 text-sm font-medium transition-colors hover:border-fg/20"
+    >
+      {texto}
+      <ArrowRight className="size-4 text-muted" aria-hidden="true" />
+    </Link>
+  );
+}
+
 function RespuestaAgente({ turno, fotos }: { turno: Turno; fotos: ObservacionConFoto[] }) {
   const citadas = fechasCitadas(turno.texto)
     .map((fecha) => fotos.find((foto) => foto.fecha === fecha))
@@ -193,6 +210,8 @@ function RespuestaAgente({ turno, fotos }: { turno: Turno; fotos: ObservacionCon
         )}
         {turno.herramientas.includes("ver_cronograma") && <TarjetaCronograma fotos={fotos} />}
         {turno.herramientas.includes("ver_constructora") && <TarjetaConstructora />}
+        {turno.herramientas.includes("ver_boveda") && <EnlaceSeccion href="/boveda" texto="Ver la Bóveda" />}
+        {turno.herramientas.includes("ver_recorrido") && <EnlaceSeccion href="/obra" texto="Ver el recorrido 360 en Obra" />}
       </div>
     </div>
   );
@@ -388,7 +407,7 @@ export function Asistente() {
                   />
                 ))}
               </span>
-              Revisando la cámara y el cronograma…
+              Revisando los datos de la obra…
             </div>
           </div>
         )}
