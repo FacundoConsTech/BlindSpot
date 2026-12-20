@@ -17,7 +17,9 @@ export const metadata: Metadata = {
     default: "Blind Spot · Cómo viene mi obra",
     template: "%s · Blind Spot",
   },
-  description: "Seguimiento de una inversión en pozo. Los datos de esta demo son ficticios.",
+  description:
+    "Una cámara muestra cómo avanza tu depto en pozo y cada pago queda retenido en Stellar hasta que la etapa se confirma. Demo con datos ficticios.",
+  openGraph: { type: "website", locale: "es_AR", siteName: "Blind Spot" },
 };
 
 export const viewport: Viewport = {
